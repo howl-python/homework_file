@@ -72,6 +72,7 @@ print("=" * 60)
 print("[실습 1] 파일을 열고 세어 봅니다")
 
 # TODO ① 행 수와 열 수를 찍으세요
+print(len(rows), len(header))
 # TODO ② 열 이름 목록을 찍으세요
 # TODO ③ 라인·result 를 종류별로 세고 합을 검산하세요
 # TODO ④ 빈 칸이 있는 열만 골라 찍고 합계도 찍으세요
