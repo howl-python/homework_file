@@ -5,7 +5,7 @@
 ## 날짜별 숙제
 
 - [11월 25일 (20261125.py)](python-problems/%EB%AC%B8%EC%A0%9C/20261125.py)
-- [11월 26일 (20261126.py)](python-problems/%EB%AC%B8%EC%A0%9C/20261126.py)
+- [11월 27일 실습 (20261127_실습.py)](python-problems/%EB%AC%B8%EC%A0%9C/20261127_%EC%8B%A4%EC%8A%B5.py)
 
 ## 난이도별 문제
 
