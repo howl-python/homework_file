@@ -74,10 +74,19 @@ print("[실습 1] 파일을 열고 세어 봅니다")
 # TODO ① 행 수와 열 수를 찍으세요
 print(len(rows), len(header))
 # TODO ② 열 이름 목록을 찍으세요
+print(header)
 # TODO ③ 라인·result 를 종류별로 세고 합을 검산하세요
+for i in (6, 7):
+    kinds = {}
+    for row in rows:
+        kinds[row[i]] = kinds.get(row[i], 0) + 1
+
+    print(header[i], kinds, "합계", sum(kinds.values()))
 # TODO ④ 빈 칸이 있는 열만 골라 찍고 합계도 찍으세요
-
-
+for i in range(len(header)):
+    blank = sum(1 for row in rows if row[i] == "")
+    if blank > 0:
+        print(f"빈 칸 {blank:>2}개 - {header[i]}")
 # =====================================================================
 # 실습 2 — 다섯 숫자로 120줄을 요약합니다
 # =====================================================================
@@ -117,9 +126,21 @@ print("=" * 60)
 print("[실습 2] 다섯 숫자로 120줄을 요약합니다")
 
 # TODO ① 1존 온도를 숫자 리스트(z1)로 만들고 개수·앞 3개·뒤 3개를 찍으세요
-# TODO ② 합계·평균·평균(둘째 자리)·최대·최소·범위를 찍으세요
-# TODO ③ f-string 으로 칸 폭을 맞춘 한 줄 표를 찍으세요
+z1 = [float(row[1]) for row in rows]
+print(f"개수 {len(z1)} /  앞 3개 {z1[:3]} / 뒤 3개 {z1[-3:]}")
 
+# TODO ② 합계·평균·평균(둘째 자리)·최대·최소·범위를 찍으세요
+avg = sum(z1) / len(z1)
+print("평균:", avg)
+print("평균(둘쨰 자리까지):", round(avg, 2))
+high = max(z1)  # 최대
+low = min(z1)  # 최소값
+roll = high - low  # 범위
+print("범위:", round(roll, 2))
+
+
+# TODO ③ f-string 으로 칸 폭을 맞춘 한 줄 표를 찍으세요
+print(f"{'소입로온도1존':<10}{len(z1):>5}{round(avg, 2):>10}")
 
 # =====================================================================
 # 실습 3 — 평균만으로는 모릅니다 (흔들림)
@@ -160,9 +181,24 @@ print("=" * 60)
 print("[실습 3] 평균만으로는 모릅니다")
 
 # TODO ① 평균은 같고 퍼짐만 다른 두 리스트를 만들어 평균과 흔들림을 찍으세요
-# TODO ② 1존 온도의 가장 먼 거리와 흔들림(spread)을 찍으세요
-# TODO ③ 흔들림보다 멀리 떨어진 줄이 몇 줄인지 찍으세요
+flat = [860.0, 860.0, 860.0, 860.0, 860.0]
+wild = [830.0, 845.0, 860.0, 875.0, 890.0]
+for name, values in (("조용한 쪽", flat), ("출렁이는 쪽", wild)):
+    avg = sum(values) / len(values)
+    gaps = [abs(value - avg) for value in values]
+    spread = sum(gaps) / len(gaps)
+    print(name, "평균:", avg, "흔들림:", round(spread, 2))
 
+# TODO ② 1존 온도의 가장 먼 거리와 흔들림(spread)을 찍으세요
+avg = sum(z1) / len(z1)
+gaps = [abs(value - avg) for value in z1]
+spread = sum(gaps) / len(gaps)
+print(
+    "소입로온도1존", "가장 먼 거리:", round(max(gaps), 2), "흔들림:", round(spread, 2)
+)
+
+# TODO ③ 흔들림보다 멀리 떨어진 줄이 몇 줄인지 찍으세요
+print("줄수:", sum(1 for g in gaps if g > spread))
 
 # =====================================================================
 # 실습 4 — 함수로 만들어 라인별로 비교합니다
@@ -209,10 +245,50 @@ print("[실습 3] 평균만으로는 모릅니다")
 print("=" * 60)
 print("[실습 4] 함수로 만들어 라인별로 비교합니다")
 
+
 # TODO ① stat() 함수를 만들고 1존 온도 전체로 찍으세요
+def stat(values):
+    if not values:
+        raise ValueError("stat() requires at least one value")
+    avg = sum(values) / len(values)
+    return {
+        "개수": len(values),
+        "평균": round(avg, 2),
+        "최대": max(values),
+        "최소": min(values),
+        "범위": max(values) - min(values),
+        "흔들림": round(sum(abs(v - avg) for v in values) / len(values), 2),
+    }
+
+
+s = stat(z1)
+print("전체 평균", s["평균"], "/ 흔들림", s["흔들림"])
+
 # TODO ② 주간·야간으로 나눠 각각 찍으세요
+for line in ("주간", "야간"):
+    values = [float(row[1]) for row in rows if row[6] == line]
+    s = stat(values)
+    print(line, "평균", s["평균"], "흔들림", s["흔들림"])
 # TODO ③ 줄 수 검산과, 이름을 잘못 적었을 때의 줄 수를 찍으세요
+주간_줄수 = len([row for row in rows if row[6] == "주간"])
+야간_줄수 = len([row for row in rows if row[6] == "야간"])
+print(len([row for row in rows if row[6] == "주 간"]))
+
+print(주간_줄수, 야간_줄수)
+
+
 # TODO ④ result 정상·이상으로도 나눠 찍으세요
+for line in ("정상", "이상"):
+    values = [float(row[1]) for row in rows if row[7] == line]
+    t = stat(values)
+    print(
+        line,
+        str(len(values)) + "건",
+        "평균",
+        t["평균"],
+        "흔들림",
+        round(t["흔들림"], 2),
+    )
 
 
 # =====================================================================
@@ -257,8 +333,22 @@ print("=" * 60)
 print("[실습 5] 라벨을 보지 않고 수상한 줄 찾기")
 
 # TODO ①② 흔들림 2배·3배 초과인 줄을 찾아 건수와 줄 내용을 찍으세요
-# TODO ③ 2배 초과 중 result 이상 건수와, 전체 이상의 몇 %인지 찍으세요
+for k in (2, 3):
+    far = [row for row in rows if abs(float(row[1]) - avg) > k * spread]
+    print(f"{k}배 초과 {len(far)}건")
+    for row in far:
+        print(
+            f"측정시각 {row[0]:>4}  온도 {row[1]:>7}  평균과 차이 {round(float(row[1]) - avg, 2):>7}  result={row[7]}"
+        )
 
+# TODO ③ 2배 초과 중 result 이상 건수와, 전체 이상의 몇 %인지 찍으세요
+for k in (2, 3):
+    far = [row for row in rows if abs(float(row[1]) - avg) > k * spread]
+    print(f"{k}배 초과 {len(far)}건")
+    for row in far:
+        print(
+            f"측정시각 {row[0]:>4}  온도 {row[1]:>7}  평균과 차이 {round(float(row[1]) - avg, 2):>7}  result={row[7]}"
+        )
 
 # =====================================================================
 # 실습 6 — 두 열이 같이 움직이나
@@ -303,8 +393,18 @@ print("=" * 60)
 print("[실습 6] 두 열이 같이 움직이나")
 
 # TODO ① (1존 온도, CP값) 짝을 만들어 온도 큰 순으로 세우고, 쌍 개수와 빠진 줄을 찍으세요
-# TODO ② 상위 5줄·하위 5줄과 각각의 CP값 평균을 찍으세요
+pairs = sorted(
+    ((float(row[1]), float(row[3])) for row in rows if row[3] != ""), reverse=True
+)
+hot, cold = pairs[:5], pairs[-5:]
+print("상위 5줄:", hot)
+print("상위 5줄의 CP값 평균:", round(sum(p[1] for p in hot) / len(hot), 3))
+print("하위 5줄:", cold)
+print("하위 5줄의 CP값 평균:", round(sum(p[1] for p in cold) / len(cold), 3))
 # TODO ③ 두 평균의 차이를 찍으세요
+hot_avg = round(sum(p[1] for p in hot) / len(hot), 3)
+cold_avg = round(sum(p[1] for p in cold) / len(cold), 3)
+print("두 평균의 차이:", round(hot_avg - cold_avg, 3))
 
 
 # =====================================================================
@@ -364,8 +464,24 @@ print("=" * 60)
 print("[실습 7] 빈 칸이 섞인 열에서 평균 내기")
 
 # TODO ① 그냥 평균을 내 보고, 터지는 오류를 try / except 로 받아 찍으세요
+try:
+    avg = [float(row[4]) for row in rows]
+    print("평균", sum(avg) / len(avg))
+except ValueError as e:
+    print("ValueError:", e)
 # TODO ② 빈 칸을 건너뛰고 평균을 내고, 개수와 평균을 같이 찍으세요
+try:
+    avg = [float(row[4]) for row in rows if row[4] != ""]
+    print("건수", len(avg), "평균", sum(avg) / len(avg))
+except ValueError as e:
+    print("ValueError:", e)
+
 # TODO ③ 빈 칸을 0.0 으로 채우고 평균을 내고, 개수와 평균을 같이 찍으세요
+avg_fill = []
+for row in rows:
+    if row[4] == "":
+  
+
 # TODO ④ 두 평균의 차이와 검산 두 줄을 찍으세요
 
 
