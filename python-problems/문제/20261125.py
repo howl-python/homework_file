@@ -87,6 +87,7 @@ for i in range(len(header)):
     blank = sum(1 for row in rows if row[i] == "")
     if blank > 0:
         print(f"빈 칸 {blank:>2}개 - {header[i]}")
+print("합계", sum(row.count("") for row in rows), "칸")
 # =====================================================================
 # 실습 2 — 다섯 숫자로 120줄을 요약합니다
 # =====================================================================
@@ -131,16 +132,18 @@ print(f"개수 {len(z1)} /  앞 3개 {z1[:3]} / 뒤 3개 {z1[-3:]}")
 
 # TODO ② 합계·평균·평균(둘째 자리)·최대·최소·범위를 찍으세요
 avg = sum(z1) / len(z1)
+print("합계:", round(sum(z1), 1))
 print("평균:", avg)
 print("평균(둘쨰 자리까지):", round(avg, 2))
 high = max(z1)  # 최대
 low = min(z1)  # 최소값
 roll = high - low  # 범위
+print("최대:", high, "/ 최소:", low)
 print("범위:", round(roll, 2))
 
 
 # TODO ③ f-string 으로 칸 폭을 맞춘 한 줄 표를 찍으세요
-print(f"{'소입로온도1존':<10}{len(z1):>5}{round(avg, 2):>10}")
+print(f"{'소입로온도1존':<10}{len(z1):>5}{round(avg, 2):>10}{high:>10}{low:>10}{round(roll, 2):>8}")
 
 # =====================================================================
 # 실습 3 — 평균만으로는 모릅니다 (흔들림)
@@ -342,13 +345,10 @@ for k in (2, 3):
         )
 
 # TODO ③ 2배 초과 중 result 이상 건수와, 전체 이상의 몇 %인지 찍으세요
-for k in (2, 3):
-    far = [row for row in rows if abs(float(row[1]) - avg) > k * spread]
-    print(f"{k}배 초과 {len(far)}건")
-    for row in far:
-        print(
-            f"측정시각 {row[0]:>4}  온도 {row[1]:>7}  평균과 차이 {round(float(row[1]) - avg, 2):>7}  result={row[7]}"
-        )
+far = [row for row in rows if abs(float(row[1]) - avg) > 2 * spread]
+hit = len([row for row in far if row[7] == "이상"])
+total_bad = len([row for row in rows if row[7] == "이상"])
+print(f"{len(far)}건 중 result 이상 {hit}건 / 전체 이상 {total_bad}건의 {round(hit / total_bad * 100, 1)}% 를 잡았습니다")
 
 # =====================================================================
 # 실습 6 — 두 열이 같이 움직이나
@@ -472,19 +472,22 @@ except ValueError as e:
 # TODO ② 빈 칸을 건너뛰고 평균을 내고, 개수와 평균을 같이 찍으세요
 try:
     avg = [float(row[4]) for row in rows if row[4] != ""]
-    print("건수", len(avg), "평균", sum(avg) / len(avg))
+    m_skip = sum(avg) / len(avg)
+    print("건수", len(avg), "평균", m_skip)
 except ValueError as e:
     print("ValueError:", e)
 
 # TODO ③ 빈 칸을 0.0 으로 채우고 평균을 내고, 개수와 평균을 같이 찍으세요
-avg_fill = []
-for row in rows:
-    if row[4] == "":
-  
-
+valid_count = len(avg)
+avg_zero = [float(row[4]) if row[4] != "" else 0.0 for row in rows]
+m_zero = sum(avg_zero) / len(avg_zero)
+print("건수", len(avg_zero), "평균", m_zero)
 # TODO ④ 두 평균의 차이와 검산 두 줄을 찍으세요
-
-
+blank_count = len(rows) - valid_count
+difference = round(m_skip - m_zero, 2)
+print("차이", difference)
+print("검산 1", valid_count, "+", blank_count, "=", len(rows))
+print("검산 2", round(m_skip * blank_count / len(rows), 2), "=", difference)
 # =====================================================================
 # 실습 8 — 세 줄 보고서
 # =====================================================================
@@ -520,6 +523,23 @@ print("=" * 60)
 print("[실습 8] 세 줄 보고서")
 
 # TODO ①~⑤ 다섯 줄을 f-string 으로 찍으세요
+s1 = stat(z1)
+print(
+    f"1) 소입로온도1존 {s1['개수']}건의 평균은 {s1['평균']}, 흔들림은 {s1['흔들림']} 입니다."
+)
+
+abnormal = stat([float(row[1]) for row in rows if row[7] == "이상"])
+normal = stat([float(row[1]) for row in rows if row[7] == "정상"])
+print(
+    f"2) result 이상 {abnormal['개수']}건의 온도 평균은 {abnormal['평균']}, "
+    f"정상 {normal['개수']}건은 {normal['평균']} 입니다."
+)
+
+print(f"3) 단 이상 표본이 {abnormal['개수']}건으로 적어 평균의 안정성은 낮습니다.")
+print(
+    f"4) OP값은 빈 칸 {blank_count}개를 건너뛰고 {valid_count}건으로 평균을 냈습니다."
+)
+print("5) OP값이 무엇인지는 확인하지 못했습니다.")
 
 print("=" * 60)
 print("실습 8개 끝. 수고하셨습니다.")
