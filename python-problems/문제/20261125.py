@@ -277,7 +277,7 @@ for line in ("주간", "야간"):
 야간_줄수 = len([row for row in rows if row[6] == "야간"])
 print(len([row for row in rows if row[6] == "주 간"]))
 
-print(주간_줄수, 야간_줄수)
+print(주간_줄수, "+", 야간_줄수, "=", 주간_줄수 + 야간_줄수)
 
 
 # TODO ④ result 정상·이상으로도 나눠 찍으세요
@@ -397,6 +397,7 @@ pairs = sorted(
     ((float(row[1]), float(row[3])) for row in rows if row[3] != ""), reverse=True
 )
 hot, cold = pairs[:5], pairs[-5:]
+print("쌍", len(pairs), "개 / 빠진 줄", len(rows) - len(pairs))
 print("상위 5줄:", hot)
 print("상위 5줄의 CP값 평균:", round(sum(p[1] for p in hot) / len(hot), 3))
 print("하위 5줄:", cold)
